@@ -87,11 +87,13 @@
 html {
     font-size: 16px;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
 }
 
 body {
     margin: 0;
     min-height: 100dvh;
+    overflow-x: clip;
     font-family: var(--font-body);
     font-size: 0.9375rem;
     line-height: 1.55;
@@ -375,6 +377,10 @@ a:hover {
     box-shadow: var(--shadow-sm);
 }
 
+.kpi-card > div {
+    min-width: 0;
+}
+
 .kpi-label {
     font-size: 0.8125rem;
     font-weight: 500;
@@ -438,6 +444,12 @@ a:hover {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.card-title-group > div {
+    min-width: 0;
 }
 
 .card-icon {
@@ -968,6 +980,7 @@ tbody tr:hover {
     display: flex;
     flex-direction: column;
     gap: 24px;
+    min-width: 0;
 }
 
 .hero-badge {
@@ -1050,6 +1063,7 @@ tbody tr:hover {
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-lg);
     padding: 28px;
+    min-width: 0;
 }
 
 .auth-tabs {
@@ -1202,7 +1216,7 @@ tbody tr:hover {
     }
 
     .auth-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 28px;
         max-width: 580px;
     }
@@ -1214,7 +1228,18 @@ tbody tr:hover {
 
 @media (max-width: 640px) {
     .navbar-inner {
-        padding: 10px 16px;
+        padding: 10px 14px;
+        gap: 8px;
+    }
+
+    .brand {
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .brand-mark {
+        width: 34px;
+        height: 34px;
     }
 
     .brand-sub,
@@ -1222,8 +1247,25 @@ tbody tr:hover {
         display: none;
     }
 
+    .navbar-right {
+        gap: 8px;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+    }
+
+    .user-pill {
+        padding: 4px 8px 4px 4px;
+        gap: 6px;
+    }
+
+    .user-avatar {
+        width: 26px;
+        height: 26px;
+        font-size: 0.6875rem;
+    }
+
     .container {
-        padding: 20px 16px 40px;
+        padding: 18px 14px 40px;
     }
 
     .page-title {
@@ -1231,7 +1273,7 @@ tbody tr:hover {
     }
 
     .kpi-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .card-header,
@@ -1239,15 +1281,29 @@ tbody tr:hover {
         padding: 16px;
     }
 
+    .card-body-flush {
+        padding: 0;
+    }
+
+    .card-header {
+        gap: 12px;
+    }
+
+    .card-title {
+        font-size: 1rem;
+    }
+
     .search-box {
         width: 100%;
+        min-width: 0;
         flex: 1 1 100%;
     }
 
     .form-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
+    .col-span-12,
     .col-span-4,
     .col-span-3,
     .col-span-2 {
@@ -1258,17 +1314,27 @@ tbody tr:hover {
         min-height: 44px;
     }
 
+    .btn-sm {
+        min-height: 36px;
+        padding: 0 10px;
+    }
+
     .form-control {
         min-height: 44px;
         font-size: 16px; /* prevents iOS zoom */
     }
 
+    .auth-container {
+        padding: 20px 14px;
+        gap: 20px;
+    }
+
     .auth-card {
-        padding: 20px 18px;
+        padding: 20px 16px;
     }
 
     .demo-accounts {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
