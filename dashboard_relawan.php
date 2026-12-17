@@ -23,11 +23,17 @@ if (isset($_POST['daftar_kegiatan'])) {
     } elseif (mysqli_num_rows($cek_dup) > 0) {
         $pesan = "Gagal mendaftar: Anda sudah terdaftar pada kegiatan ini.";
         $tipe = "error";
+    } elseif ($keg['status'] !== 'Dibuka') {
+        $pesan = "Gagal mendaftar: Pendaftaran untuk kegiatan ini sudah ditutup.";
+        $tipe = "error";
     } elseif ($keg['terisi'] >= $keg['kuota']) {
         $pesan = "Gagal mendaftar: Kuota relawan untuk kegiatan ini sudah penuh.";
         $tipe = "error";
     } else {
         mysqli_query($conn, "INSERT INTO pendaftaran (id_kegiatan, id_user) VALUES ($id_kegiatan, $id_user)");
+        if (((int)$keg['terisi'] + 1) >= (int)$keg['kuota']) {
+            mysqli_query($conn, "UPDATE kegiatan SET status='Ditutup' WHERE id=$id_kegiatan AND status='Dibuka'");
+        }
         $pesan = "Berhasil mendaftar pada kegiatan " . $keg['judul'] . ".";
         $tipe = "success";
     }
@@ -259,7 +265,11 @@ foreach ($riwayat_list as $r) {
                                 $bar_class = $pct >= 100 ? 'full' : ($pct >= 75 ? 'warn' : '');
                                 $sudah_daftar = isset($joined_ids[(int)$row['id']]);
                                 $penuh = $terisi >= (int)$row['kuota'];
-                                $status_badge = $row['status'] === 'Selesai' ? 'badge-success' : ($row['status'] === 'Berjalan' ? 'badge-warning' : 'badge-teal');
+                                $ditutup = $row['status'] !== 'Dibuka';
+                                $status_badge = 'badge-teal';
+                                if ($row['status'] === 'Selesai') $status_badge = 'badge-success';
+                                elseif ($row['status'] === 'Berjalan') $status_badge = 'badge-warning';
+                                elseif ($row['status'] === 'Ditutup') $status_badge = 'badge-danger';
                             ?>
                             <tr>
                                 <td><span class="cell-main"><?= e($row['judul']) ?></span></td>
@@ -291,6 +301,8 @@ foreach ($riwayat_list as $r) {
                                             </svg>
                                             Terdaftar
                                         </span>
+                                    <?php elseif ($ditutup): ?>
+                                        <button type="button" class="btn btn-secondary btn-sm" disabled>Ditutup</button>
                                     <?php elseif ($penuh): ?>
                                         <button type="button" class="btn btn-secondary btn-sm" disabled>Kuota Penuh</button>
                                     <?php else: ?>

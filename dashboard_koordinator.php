@@ -34,6 +34,14 @@ if (isset($_POST['simpan_tugas'])) {
     $pesan = "Pembagian tugas, status tugas, dan kehadiran berhasil diperbarui.";
 }
 
+if (isset($_POST['ubah_status_kegiatan'])) {
+    $id_keg = (int)$_POST['id_kegiatan'];
+    $allowed_status = ['Dibuka', 'Ditutup', 'Berjalan', 'Selesai'];
+    $status_baru = in_array($_POST['status_kegiatan'] ?? '', $allowed_status, true) ? $_POST['status_kegiatan'] : 'Dibuka';
+    mysqli_query($conn, "UPDATE kegiatan SET status='$status_baru' WHERE id=$id_keg");
+    $pesan = "Status jadwal kegiatan berhasil diperbarui menjadi " . $status_baru . ".";
+}
+
 $kegiatan = mysqli_query($conn, "SELECT k.*, (SELECT COUNT(*) FROM pendaftaran p WHERE p.id_kegiatan = k.id) AS terisi FROM kegiatan k ORDER BY k.tanggal ASC");
 $kegiatan_list = mysqli_fetch_all($kegiatan, MYSQLI_ASSOC);
 
@@ -357,8 +365,8 @@ foreach ($peserta_list as $p) {
                         </svg>
                     </div>
                     <div>
-                        <h2 class="card-title">Daftar Jadwal Kegiatan Aktif</h2>
-                        <p class="card-desc">Pantau keterisian kuota peserta pada setiap kegiatan yang terjadwal.</p>
+                        <h2 class="card-title">Daftar Jadwal &amp; Status Kegiatan</h2>
+                        <p class="card-desc">Pantau keterisian kuota peserta serta kelola status buka/tutup pendaftaran setiap kegiatan.</p>
                     </div>
                 </div>
             </div>
@@ -378,7 +386,8 @@ foreach ($peserta_list as $p) {
                                 <th>Tanggal</th>
                                 <th>Lokasi</th>
                                 <th>Keterisian Kuota</th>
-                                <th>Status</th>
+                                <th>Status Saat Ini</th>
+                                <th>Ubah Status</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -387,7 +396,11 @@ foreach ($peserta_list as $p) {
                                 $kuota = max(1, (int)$k['kuota']);
                                 $pct = min(100, round(($terisi / $kuota) * 100));
                                 $bar_class = $pct >= 100 ? 'full' : ($pct >= 75 ? 'warn' : '');
-                                $status_badge = $k['status'] === 'Selesai' ? 'badge-success' : ($k['status'] === 'Berjalan' ? 'badge-warning' : 'badge-teal');
+                                $status_badge = 'badge-teal';
+                                if ($k['status'] === 'Selesai') $status_badge = 'badge-success';
+                                elseif ($k['status'] === 'Berjalan') $status_badge = 'badge-warning';
+                                elseif ($k['status'] === 'Ditutup') $status_badge = 'badge-danger';
+                                $fkeg = "form-keg-" . (int)$k['id'];
                             ?>
                             <tr>
                                 <td><span class="cell-main"><?= e($k['judul']) ?></span></td>
@@ -403,6 +416,18 @@ foreach ($peserta_list as $p) {
                                     </div>
                                 </td>
                                 <td><span class="badge badge-dot <?= $status_badge ?>"><?= e($k['status']) ?></span></td>
+                                <td style="min-width: 215px;">
+                                    <form id="<?= $fkeg ?>" method="POST" style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="hidden" name="id_kegiatan" value="<?= (int)$k['id'] ?>">
+                                        <select name="status_kegiatan" class="form-control form-control-sm" aria-label="Ubah status <?= e($k['judul']) ?>">
+                                            <option value="Dibuka" <?= $k['status']==='Dibuka'?'selected':'' ?>>Dibuka</option>
+                                            <option value="Ditutup" <?= $k['status']==='Ditutup'?'selected':'' ?>>Ditutup</option>
+                                            <option value="Berjalan" <?= $k['status']==='Berjalan'?'selected':'' ?>>Berjalan</option>
+                                            <option value="Selesai" <?= $k['status']==='Selesai'?'selected':'' ?>>Selesai</option>
+                                        </select>
+                                        <button type="submit" name="ubah_status_kegiatan" class="btn btn-primary btn-sm">Simpan</button>
+                                    </form>
+                                </td>
                             </tr>
                             <?php endforeach; ?>
                         </tbody>

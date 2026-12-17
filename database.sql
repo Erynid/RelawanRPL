@@ -16,7 +16,7 @@ CREATE TABLE kegiatan (
     tanggal DATE NOT NULL,
     lokasi VARCHAR(150) NOT NULL,
     kuota INT NOT NULL,
-    status ENUM('Dibuka', 'Berjalan', 'Selesai') NOT NULL DEFAULT 'Dibuka'
+    status ENUM('Dibuka', 'Ditutup', 'Berjalan', 'Selesai') NOT NULL DEFAULT 'Dibuka'
 );
 
 CREATE TABLE pendaftaran (
